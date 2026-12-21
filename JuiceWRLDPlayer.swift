@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 import AVFoundation
 import MediaPlayer
@@ -161,6 +161,7 @@ struct TrackList: View { let title: String; let tracks: [Track]; var body: some 
 struct RadioView: View { let tracks: [Track]; @StateObject private var player = Player.shared; var body: some View { VStack(spacing: 22) { Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 66)).foregroundStyle(.pink); Text("Juice WRLD Radio").font(.largeTitle.bold()); Text("A continuous shuffle through your imported collection.").multilineTextAlignment(.center).foregroundStyle(.secondary); Button("Start Radio", systemImage: "shuffle") { guard let first = tracks.randomElement() else { return }; player.shuffle = true; player.play(first, from: tracks) }.buttonStyle(.borderedProminent).tint(.pink); if tracks.isEmpty { Text("Import music to tune in.").font(.caption).foregroundStyle(.secondary) }; Spacer() }.padding(30).padding(.top, 80).navigationTitle("Radio") } }
 struct SearchView: View { let tracks: [Track]; @State private var query = ""; var results: [Track] { query.isEmpty ? [] : tracks.filter { "\($0.title) \($0.album) \($0.category) \($0.project)".localizedCaseInsensitiveContains(query) } }; var body: some View { NavigationStack { List { if query.isEmpty { ContentUnavailableView("Search your collection", systemImage: "magnifyingglass", description: Text("Find songs, projects and categories.")) } else { ForEach(results) { TrackRow(track: $0, all: tracks) } } }.scrollContentBackground(.hidden).navigationTitle("Search").searchable(text: $query, prompt: "Songs, projects, versions") } } }
 struct MiniPlayer: View { @StateObject private var player = Player.shared; @State private var expanded = false; var body: some View { Button { expanded = true } label: { HStack(spacing: 10) { if let track = player.current { Artwork(track: track, size: 40); VStack(alignment: .leading) { Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1); Text(track.artist).font(.caption).foregroundStyle(.secondary) }; Spacer(); Button { player.previous() } label: { Image(systemName: "backward.fill") }; Button { player.toggle() } label: { Image(systemName: player.playing ? "pause.fill" : "play.fill").font(.title3) }; Button { player.next() } label: { Image(systemName: "forward.fill") } }.buttonStyle(.plain).padding(9).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15)) }.sheet(isPresented: $expanded) { NowPlayingView().presentationDetents([.large]) } } }
+}
 struct NowPlayingView: View { @Environment(\.dismiss) private var dismiss; @StateObject private var player = Player.shared; @Environment(\.modelContext) private var context; var body: some View { ZStack { LinearGradient(colors: [.black, .purple.opacity(0.35), .black], startPoint: .top, endPoint: .bottom).ignoresSafeArea(); VStack(spacing: 24) { HStack { Button { dismiss() } label: { Image(systemName: "chevron.down").font(.title3) }; Spacer(); Text("NOW PLAYING").font(.caption.weight(.bold)).tracking(2); Spacer(); Menu { ForEach(player.queue) { track in Button(track.title) { player.play(track) } } } label: { Image(systemName: "list.bullet").font(.title3) } }.padding(.top, 18)
         if let track = player.current { Artwork(track: track, size:  min(UIScreen.main.bounds.width - 70, 370)).shadow(color: .purple.opacity(0.35), radius: 32, y: 12)
         HStack { VStack(alignment: .leading, spacing: 5) { Text(track.title).font(.title2.bold()).lineLimit(1); Text(track.album.isEmpty ? track.category : track.album).foregroundStyle(.secondary) }; Spacer(); Button { track.favorite.toggle() } label: { Image(systemName: track.favorite ? "heart.fill" : "heart").font(.title2).foregroundStyle(track.favorite ? .pink : .white) } }
@@ -170,6 +171,8 @@ struct NowPlayingView: View { @Environment(\.dismiss) private var dismiss; @Stat
         } else { ContentUnavailableView("Nothing playing", systemImage: "waveform") }; Spacer(minLength: 0) }.padding(28) } }
     private func time(_ seconds: Double) -> String { guard seconds.isFinite else { return "0:00" }; return String(format: "%d:%02d", Int(seconds)/60, Int(seconds)%60) }
 }
+
+
 
 
 
